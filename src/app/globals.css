@@ -1,0 +1,243 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-display), var(--font-body);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-brass: var(--brass);
+  --color-brass-foreground: var(--brass-foreground);
+  --color-success: var(--success);
+  --color-success-strong: var(--success-strong);
+  --color-bougain: var(--bougain);
+  --color-aubergine: var(--aubergine);
+  --color-facade: var(--facade);
+  --color-lamp: var(--lamp);
+  --color-lamp-deep: var(--lamp-deep);
+  --color-lamp-soft: var(--lamp-soft);
+  --animate-light-up: light-up 700ms ease-out both;
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ─── Electro Casa brand tokens ────────────────────────────
+   A house at nightfall with its windows lit. Aubergine is the evening: header strip, facade, footer.
+   Lamp yellow is light: rooms and buying actions, always with aubergine text on it.
+   Bougainvillea is for links and reductions on light ground. Everything else stays quiet.
+   --brass is an older name of the accent, kept so shared components follow it. */
+:root {
+  --aubergine: #3a1244;
+  --facade: #4e2159;
+  --lamp: #ffc53d;
+  --lamp-deep: #f2b01c;
+  --lamp-soft: #ffe7ab;
+  --bougain: #b8125c; /* 6.3:1 on white */
+  --background: #f5f2f7;
+  --foreground: #221326;
+  --card: #ffffff;
+  --card-foreground: #221326;
+  --popover: #ffffff;
+  --popover-foreground: #221326;
+  --primary: var(--lamp);
+  --primary-foreground: #3a1244;
+  --secondary: #ece5f0;
+  --secondary-foreground: #3a1244;
+  --muted: #f5f2f7;
+  --muted-foreground: #65566e;
+  --accent: #fbe8f1;
+  --accent-foreground: #8f0d47;
+  --ink: var(--aubergine);
+  --ink-foreground: #fbf8fc;
+  --brass: var(--lamp);
+  --brass-foreground: #3a1244;
+  --success: #2a9d69;
+  --success-strong: #17734a; /* green text and the WhatsApp button (white label) */
+  --destructive: #c8102e;
+  --border: #e4dce9;
+  --input: #cbbfd3;
+  --ring: #b8125c;
+  --chart-1: #3a1244;
+  --chart-2: #ffc53d;
+  --chart-3: #b8125c;
+  --chart-4: #8a7794;
+  --chart-5: #2a9d69;
+  --radius: 0.5rem;
+  --shadow-card: 0 1px 2px rgb(58 18 68 / 0.05);
+  --shadow-lift: 0 18px 36px -22px rgb(58 18 68 / 0.4);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #221326;
+  --sidebar-primary: var(--lamp);
+  --sidebar-primary-foreground: #3a1244;
+  --sidebar-accent: #f5f2f7;
+  --sidebar-accent-foreground: #3a1244;
+  --sidebar-border: #e4dce9;
+  --sidebar-ring: #b8125c;
+}
+
+.dark {
+  --background: #190c1e;
+  --foreground: #f3ecf6;
+  --card: #26142d;
+  --card-foreground: #f3ecf6;
+  --popover: #26142d;
+  --popover-foreground: #f3ecf6;
+  --secondary: #37203f;
+  --secondary-foreground: #f3ecf6;
+  --muted: #37203f;
+  --muted-foreground: #b9a6c2;
+  --accent: #47122e;
+  --accent-foreground: #ff9cc6;
+  --bougain: #ff7db3;
+  --ink: #12061a;
+  --destructive: #ff6b7d;
+  --border: rgb(255 255 255 / 12%);
+  --input: rgb(255 255 255 / 18%);
+  --ring: #ffc53d;
+  --sidebar: #190c1e;
+  --sidebar-foreground: #f3ecf6;
+  --sidebar-accent: #37203f;
+  --sidebar-accent-foreground: #f3ecf6;
+  --sidebar-border: rgb(255 255 255 / 12%);
+  --sidebar-ring: #ffc53d;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+@layer base {
+  h1, h2, h3, h4 {
+    @apply font-heading tracking-[-0.02em];
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--lamp) 60%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8;
+}
+
+/* Prices: tabular figures so columns of prices line up. */
+@utility price {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+}
+
+/* A room with the light on. Product photos are cut-outs on white: multiply lets them stand in the light. */
+@utility lit {
+  isolation: isolate;
+  background: radial-gradient(85% 75% at 50% 18%, #fff3cf 0%, var(--lamp-soft) 38%, var(--lamp) 100%);
+}
+@utility cutout {
+  mix-blend-mode: multiply;
+}
+
+/* Home hero: each window goes from dark to lit, once. */
+@keyframes light-up {
+  0%, 35% { opacity: 1; }
+  45% { opacity: 0.35; }
+  55% { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+
+/* Room for the mobile bottom navigation (64px + safe area). */
+@utility pb-bottom-nav {
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.prose-store {
+  @apply text-[15px] leading-7 text-foreground/85;
+}
+.prose-store p { @apply mb-4; }
+.prose-store ul { @apply mb-4 list-disc ps-5; }
+.prose-store li { @apply mb-1; }
+.prose-store h2, .prose-store h3 { @apply mt-6 mb-3 font-semibold text-foreground; }
+
+/* ─── Arabic (RTL) ─────────────────────────────────────────
+   Alexandria for body and headings (it carries both scripts). Letter-spacing breaks joined Arabic letterforms. */
+html:lang(ar) {
+  font-family: var(--font-display), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+html:lang(ar) :is(h1, h2, h3, h4, .font-heading) {
+  font-family: var(--font-display), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+html:lang(ar) h1 {
+  line-height: 1.35;
+}
+html:lang(ar) * {
+  letter-spacing: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
