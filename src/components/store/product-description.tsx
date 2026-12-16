@@ -40,7 +40,8 @@ function parse(text: string): Block[] {
       continue;
     }
     const bold = line.match(/^\*\*(.+)\*\*:?$/);
-    if (bold) blocks.push({ type: "h", text: bold[1] });
+    // A whole paragraph in bold is still a paragraph.
+    if (bold) blocks.push({ type: bold[1].length <= 90 ? "h" : "p", text: bold[1] });
     else blocks.push({ type: "p", text: line });
     i++;
   }

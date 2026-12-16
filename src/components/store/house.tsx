@@ -12,7 +12,7 @@ type StageItem = RoomView["stage"][number];
 // Where things really stand in a house. Anything else goes on the floor.
 const ON_WALL = new Set(["climatiseurs", "chauffe-eau-gaz", "chauffe-eau-electriques"]);
 const ON_COUNTER = new Set([
-  "televiseurs", "fours", "micro-ondes", "petrins-robots", "blenders-mixeurs", "grills-panini", "friteuses-sans-huile",
+  "televiseurs", "tv-32-pouces", "tv-43-pouces", "tv-50-pouces", "fours", "micro-ondes", "petrins-robots", "blenders-mixeurs", "grills-panini", "friteuses-sans-huile",
   "machines-a-cafe", "moulins-epices", "presse-agrumes", "cocottes-poeles", "machines-a-pates",
 ]);
 
@@ -30,7 +30,7 @@ function Standing({ item, locale, priority }: { item: StageItem; locale: Locale;
   return (
     <span className={cn("relative flex h-full min-w-0 flex-1 flex-col", place === "wall" ? "pb-[22%]" : "pt-[7%]")}>
       {/* TV photos are wide, with empty space under the feet: bring them down onto the furniture. */}
-      <span className={cn("relative block min-h-0 flex-1", item.categorySlug === "televiseurs" && "translate-y-[17%]")}>
+      <span className={cn("relative block min-h-0 flex-1", /^(televiseurs|tv-)/.test(item.categorySlug ?? "") && "translate-y-[17%]")}>
         <StoreImage
           imageKey={item.imageKey}
           alt={localName(locale, item)}
@@ -46,8 +46,8 @@ function Standing({ item, locale, priority }: { item: StageItem; locale: Locale;
 }
 
 /**
- * The home page hero: the store is a house, each lit window is a room (top-level category) with two of its
- * real products inside. Choose them in Admin → Produits ("mis en avant"); rooms follow Admin → Catégories.
+ * The home page hero: the store is a house, each lit window is a department (top-level category) with two of its
+ * real products inside. Choose them in Admin → Produits ("mis en avant"); windows follow Admin → Catégories.
  */
 export function House({ rooms, views, t, locale }: { rooms: NavCategory[]; views: RoomView[]; t: Dictionary; locale: Locale }) {
   const stages = new Map(views.map((v) => [v.id, v.stage]));
@@ -63,8 +63,8 @@ export function House({ rooms, views, t, locale }: { rooms: NavCategory[]; views
           const name = localName(locale, room);
           return (
             <li key={room.id} className={SPANS[i]}>
-              <Link href={`/categorie/${room.slug}`} className="group block focus-visible:outline-none">
-                <span className={cn("lit relative flex h-32 gap-0 overflow-hidden border-[3px] border-aubergine group-focus-visible:ring-4 group-focus-visible:ring-white sm:h-36", i < 2 ? "rounded-t-[2rem]" : "rounded-t-md")}>
+              <Link href={`/categorie/${room.slug}`} className="group flex h-full flex-col focus-visible:outline-none">
+                <span className={cn("lit relative flex h-32 shrink-0 gap-0 overflow-hidden border-[3px] border-aubergine group-focus-visible:ring-4 group-focus-visible:ring-white sm:h-36", i < 2 ? "rounded-t-[2rem]" : "rounded-t-md")}>
                   {stage.length ? (
                     stage.map((item, k) => (
                       // Narrow windows show one product on phones and small tablets, both when there is room.
@@ -78,11 +78,11 @@ export function House({ rooms, views, t, locale }: { rooms: NavCategory[]; views
                   <span aria-hidden className="pointer-events-none absolute inset-0 animate-light-up bg-[#2a0c32] opacity-0" style={{ animationDelay: `${150 + i * 170}ms` }} />
                 </span>
                 {/* Window sill: wider than the window, carries the name of the room */}
-                <span className="-mx-1 flex items-baseline justify-between gap-2 rounded-b-sm bg-white px-2.5 py-1.5 text-aubergine transition-colors group-hover:bg-lamp sm:px-3 sm:py-2">
-                  <span className="truncate font-heading text-[13px] font-semibold sm:text-[15px]">{name}</span>
+                <span className="-mx-1 flex flex-1 items-baseline justify-between gap-2 rounded-b-sm bg-white px-2 py-1.5 text-aubergine transition-colors group-hover:bg-lamp sm:px-3 sm:py-2">
+                  <span className="font-heading text-xs font-semibold leading-5 tracking-tight sm:text-sm xl:text-[15px]">{name}</span>
                   <span className="price shrink-0 text-xs">
-                    <span className="sm:hidden" aria-hidden>{room._count.products}</span>
-                    <span className="max-sm:sr-only">{plural(locale, room._count.products, t.home.categoryCount)}</span>
+                    <span aria-hidden>{room._count.products}</span>
+                    <span className="sr-only">{plural(locale, room._count.products, t.home.categoryCount)}</span>
                   </span>
                 </span>
               </Link>

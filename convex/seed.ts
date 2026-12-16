@@ -3,6 +3,7 @@ import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalAction, internalMutation } from "./_generated/server";
 import { createAuth } from "./betterAuth/auth";
+import { CATEGORY_GUIDES } from "./lib/categoryGuides";
 import { ROOMS, SEO_TITLES } from "./lib/catalogTree";
 
 const CLOSING = " Livraison partout au Maroc.";
@@ -17,7 +18,7 @@ function metaText(text: string) {
 /**
  * Seed: first administrator and the room/category tree. Idempotent: existing categories are never overwritten.
  *   npx convex run seed:run '{"adminEmail":"…","adminPassword":"…"}'
- * Products then come from Electro Darna: npx convex run electrodarna:importFromCli '{"limit":50}'
+ * Products then come from Electro Darna: npx convex run electrodarna:importFromCli '{"limit":50}' (until remaining is 0), then: npx convex run electrodarna:describeBrands
  */
 export const tree = internalMutation({
   args: {},
@@ -32,7 +33,14 @@ export const tree = internalMutation({
         name: c.name, nameAr: c.nameAr, slug: c.slug, icon: c.icon, description: c.description,
         metaTitle: SEO_TITLES[c.slug]?.[0],
         metaDescription: metaText(c.description),
-        seo: { titleAr: SEO_TITLES[c.slug]?.[1], metaDescriptionAr: c.descriptionAr },
+        seo: {
+          titleAr: SEO_TITLES[c.slug]?.[1],
+          metaDescriptionAr: c.descriptionAr,
+          longDescription: CATEGORY_GUIDES[c.slug]?.[0],
+          descriptionAr: CATEGORY_GUIDES[c.slug]?.[1],
+          keywords: CATEGORY_GUIDES[c.slug]?.[2],
+          keywordsAr: CATEGORY_GUIDES[c.slug]?.[3],
+        },
         parentId, position, isActive: true, updatedAt,
       });
     };

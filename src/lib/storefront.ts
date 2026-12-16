@@ -2,7 +2,7 @@
 
 export const HOME_SECTIONS = [
   { key: "hero", label: "La maison (bannière principale)" },
-  { key: "categories", label: "Rayons par pièce" },
+  { key: "categories", label: "Rayons" },
   { key: "promos", label: "Bannières promotionnelles" },
   { key: "bestSellers", label: "Meilleures ventes (ventes réelles)" },
   { key: "deals", label: "Bonnes affaires (prix barrés)" },

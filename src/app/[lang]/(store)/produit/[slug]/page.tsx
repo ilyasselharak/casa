@@ -79,7 +79,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/produit
     .filter((f): f is { q: string; a: string } => Boolean(f.q && f.a));
   const warranty = product.warrantyMonths
     ? fmt(t.product.warranty, { duration: product.warrantyMonths % 12 === 0 ? plural(locale, product.warrantyMonths / 12, t.product.years) : plural(locale, product.warrantyMonths, t.product.months) })
-    : t.product.warrantyMaker;
+    : null;
 
   const crumbs = [
     ...(product.category?.parent ? [{ name: localName(locale, product.category.parent), path: `/categorie/${product.category.parent.slug}` }] : []),
@@ -90,7 +90,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/produit
   const facts = [
     { icon: Truck, label: freeShipping ? t.product.freeDelivery : t.trust.deliveryTitle, hint: freeShipping ? null : t.product.deliveryByCity },
     { icon: Wallet, label: t.product.cod, hint: t.trust.codText },
-    { icon: ShieldCheck, label: warranty, hint: t.trust.warrantyTitle },
+    warranty ? { icon: ShieldCheck, label: warranty, hint: t.trust.warrantyTitle } : { icon: ShieldCheck, label: t.trust.warrantyTitle, hint: t.product.warrantyAsk },
     ...(seo.returnDays > 0 ? [{ icon: RotateCcw, label: fmt(t.product.returns, { days: seo.returnDays }), hint: null }] : []),
   ];
 

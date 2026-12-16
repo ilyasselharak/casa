@@ -15,7 +15,7 @@ export function GET() {
           <svg width="96" height="96" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#4e2159" /><path d="M16 50V30a16 16 0 0 1 32 0v20Z" fill="#ffc53d" /><path d="M32 14v36M16 33h32" stroke="#4e2159" strokeWidth="4" /></svg>
           <div style={{ fontSize: 72, fontWeight: 800, letterSpacing: -2 }}>Electro Casa</div>
         </div>
-        <div style={{ fontSize: 44, marginTop: 40, maxWidth: 900, lineHeight: 1.2 }}>L’électroménager, pièce par pièce.</div>
+        <div style={{ fontSize: 44, marginTop: 40, maxWidth: 900, lineHeight: 1.2 }}>L’électroménager de toute la maison.</div>
         <div style={{ fontSize: 28, marginTop: 28, color: "#ffc53d" }}>Livraison partout au Maroc, paiement à la livraison</div>
       </div>
     ),

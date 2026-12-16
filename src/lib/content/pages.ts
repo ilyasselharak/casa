@@ -12,7 +12,7 @@ export const STATIC_PAGES: Record<string, StaticPage> = {
     sections: [
       {
         body: [
-          "Electro Casa est une boutique marocaine d'électroménager en ligne. « Casa », c'est la maison : notre catalogue est rangé par pièce, de la cuisine à la salle de bain, pour que vous trouviez un appareil là où vous allez vous en servir.",
+          "Electro Casa est une boutique marocaine d'électroménager en ligne. « Casa », c'est la maison : notre catalogue réunit les appareils de toute la maison, du réfrigérateur au chauffe-eau, classés par rayon et par taille pour que vous trouviez vite le bon.",
         ],
       },
       {
@@ -114,7 +114,7 @@ export const STATIC_PAGES_AR: Record<keyof typeof STATIC_PAGES, StaticPage> = {
     sections: [
       {
         body: [
-          "إلكترو كازا متجر مغربي للأجهزة المنزلية عبر الإنترنت. « كازا » تعني البيت: منتجاتنا مرتبة حسب الغرف، من المطبخ إلى الحمام، لتجدوا كل جهاز في المكان الذي ستستعملونه فيه.",
+          "إلكترو كازا متجر مغربي للأجهزة المنزلية عبر الإنترنت. « كازا » تعني البيت: منتجاتنا تشمل أجهزة البيت كله، من الثلاجة إلى سخان الماء، مرتبة حسب القسم والمقاس لتجدوا الجهاز المناسب بسرعة.",
         ],
       },
       {

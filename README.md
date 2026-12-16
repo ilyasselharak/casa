@@ -30,7 +30,7 @@ Sign in at `/connexion`, then open `/admin`.
 
 ## The house
 
-Top-level categories are the **rooms** (Cuisine, Plan de travail, Buanderie, Salon, Chambre, Salle de bain). The home page shows the first six as lit windows (`src/components/store/house.tsx`).
+Top-level categories are the **departments** (Gros électroménager, Petit électroménager, Lavage et entretien, Téléviseurs, Climatisation et chauffage, Chauffe-eau); their buying guides are in `convex/lib/categoryGuides.ts`, the reviewed product names and SEO texts in `convex/lib/productSeo.ts`. After an import run `npx convex run electrodarna:describeBrands`. The home page shows the first six as lit windows (`src/components/store/house.tsx`).
 - **Products in a window:** the first two products of the room marked *mis en avant* (Admin → Produits). Choose photos cut out on white.
 - **Names, order, texts:** Admin → Catégories, and Admin → SEO. The starting tree and the rules that sort cloned products are in `convex/lib/catalogTree.ts`.
 - **Campaigns:** a hero banner with a photo in Admin → Vitrine replaces the house while it is live.

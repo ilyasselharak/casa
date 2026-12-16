@@ -138,7 +138,7 @@ export function SeoEntityForm({ kind, id, initial, imageKey, publicPath, isPubli
     });
   }
 
-  const previewTitle = renderedTitle((v.metaTitle ?? "").trim() || (isCategory ? `${v.name || source.name} au meilleur prix au Maroc` : `${source.name} — Prix Maroc`), siteName);
+  const previewTitle = renderedTitle((v.metaTitle ?? "").trim() || (isCategory ? `${v.name || source.name} : prix et modèles au Maroc` : `${source.name}, prix au Maroc`), siteName);
   const slugChanged = v.slug !== initial.slug;
   const host = siteUrl.replace(/^https?:\/\//, "");
 

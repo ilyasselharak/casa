@@ -7,6 +7,7 @@ import { deleteImages, isCloudinaryConfigured, uploadFromUrl } from "./lib/cloud
 import { CATEGORY_ALIASES, matchCategorySlug, WINDOW_SLUGS } from "./lib/catalogTree";
 import { fail } from "./lib/errors";
 import { splitSpecs } from "./lib/description";
+import { brandName, cleanSpecs, cleanText, productSeo, TO_CHECK } from "./lib/productSeo";
 import { buildSearchText } from "./lib/products";
 import { slugify } from "./lib/slug";
 import { logMovement } from "./products";
@@ -225,8 +226,10 @@ export const createClone = internalMutation({
   },
   handler: async (ctx, { remote, images, status, userId, userName }) => {
     const p = remote as RemoteProduct;
-    const name = ownBrand(p.name).slice(0, 160);
-    const nameAr = p.nameAr ? ownBrand(p.nameAr).trim().slice(0, 160) : undefined;
+    // Reviewed name and SEO texts when we have them (lib/productSeo.ts); a new product keeps the source texts.
+    const ready = productSeo(p.id);
+    const name = ready?.name ?? ownBrand(p.name).slice(0, 160);
+    const nameAr = ready?.nameAr ?? (p.nameAr ? ownBrand(p.nameAr).trim().slice(0, 160) : undefined);
     const faq = (p.faq ?? []).map((f) => ({ question: ownBrand(f.question), answer: ownBrand(f.answer) })).filter((f) => f.question && f.answer);
     if (await ctx.db.query("products").withIndex("by_source", (q) => q.eq("sourceId", p.id)).first()) return { created: false };
 
@@ -235,9 +238,10 @@ export const createClone = internalMutation({
     if (p.brand) {
       const slug = p.brandSlug || slugify(p.brand);
       const brand = await ctx.db.query("brands").withIndex("by_slug", (q) => q.eq("slug", slug)).first();
-      brandId = brand?._id ?? (await ctx.db.insert("brands", { name: p.brand, slug, isActive: true, updatedAt: Date.now() }));
+      brandId = brand?._id ?? (await ctx.db.insert("brands", { name: brandName(p.brand), slug, isActive: true, updatedAt: Date.now() }));
     }
     const categoryId = await resolveCategory(ctx, p);
+    const category = categoryId ? await ctx.db.get(categoryId) : null;
 
     const unique = async (base: string, index: "by_slug" | "by_sku") => {
       const taken = async (s: string) => Boolean(await ctx.db.query("products").withIndex(index, (q) => q.eq(index === "by_slug" ? "slug" : "sku", s)).first());
@@ -250,29 +254,41 @@ export const createClone = internalMutation({
     const compareAtPrice = p.compareAtPrice ? Math.round(p.compareAtPrice * 100) : undefined;
     const stock = remoteStock(p);
     // A first heading only repeats the product name, already the page's H1.
-    const text = splitSpecs(ownBrand(p.description).replace(/^\s*#{1,6} .*\n+/, ""));
+    const text = splitSpecs(cleanText(p.id, ownBrand(p.description).replace(/^\s*#{1,6} .*\n+/, "")));
+    // Thin sheets: the summary, then the practical advice closing the buying guide of the category.
+    const tip = (guide: string | undefined, heading: string) => (guide ? `### ${heading}\n\n${guide.split("\n\n").at(-1)}` : undefined);
+    const enough = (t: string | undefined) => (t ?? "").length >= 150;
+    const description = enough(text.description) || !ready ? text.description : [ready.shortDescription, text.description, tip(category?.seo?.longDescription, "Bon à savoir")].filter(Boolean).join("\n\n");
+    const sourceAr = p.descriptionAr ? ownBrand(p.descriptionAr).replace(/^\s*#{1,6} .*\n+/, "") : undefined;
+    const descriptionAr = enough(sourceAr) || !ready ? sourceAr : [ready.shortDescriptionAr, sourceAr, tip(category?.seo?.descriptionAr, "معلومة مفيدة")].filter(Boolean).join("\n\n");
     // One price per product here: say which size it is for.
-    const specs = p.priceSize ? [{ label: "Modèle au prix affiché", value: p.priceSize }, ...text.specs] : text.specs;
+    const specs = p.priceSize ? [{ label: "Modèle au prix affiché", value: p.priceSize }, ...cleanSpecs(text.specs)] : cleanSpecs(text.specs);
     const fields = {
       name,
       nameAr,
       // Built from the name: the source slugs lost their accented letters ("rfrigrateur").
       slug: await unique(slugify(name).slice(0, 80).replace(/-+$/, "") || "produit", "by_slug"),
       sku: await unique(`ED-${p.id.slice(-8).toUpperCase()}`, "by_sku"),
-      description: text.description,
+      shortDescription: ready?.shortDescription,
+      description,
+      metaTitle: ready?.metaTitle,
+      metaDescription: ready?.metaDescription,
       price,
       compareAtPrice: compareAtPrice && compareAtPrice > price ? compareAtPrice : undefined,
       stock,
       lowStockThreshold: 3,
-      status,
+      status: TO_CHECK.has(p.id.slice(-6)) ? ("DRAFT" as const) : status,
       isFeatured: WINDOW_SLUGS.has(p.slug),
       warrantyMonths: warrantyMonths(p.warranty),
       specs,
       faq: faq.length ? faq : undefined,
-      seo: p.descriptionAr ? { descriptionAr: ownBrand(p.descriptionAr).replace(/^\s*#{1,6} .*\n+/, "") } : undefined,
+      seo: {
+        descriptionAr,
+        ...(ready ? { keywords: ready.keywords, titleAr: ready.titleAr, metaDescriptionAr: ready.metaDescriptionAr, shortDescriptionAr: ready.shortDescriptionAr, keywordsAr: ready.keywordsAr } : {}),
+      },
       brandId,
       categoryId,
-      images: images.map((i) => ({ ...i, alt: name, altAr: nameAr })),
+      images: images.map((i, n) => ({ ...i, alt: n ? `${name}, photo ${n + 1}` : name, altAr: nameAr && n ? `${nameAr}، صورة ${n + 1}` : nameAr })),
       salesCount: 0,
       sourceId: p.id,
       sourceSyncedAt: Date.now(),
@@ -349,6 +365,44 @@ export const importFromCli = internalAction({
     if (!batch.length) return { created: 0, skipped: 0, failed: [], remaining: 0 };
     const res = await cloneProducts(ctx, batch, status ?? "ACTIVE", { id: "cli", name: "Import terminal" });
     return { ...res, remaining: todo.length - batch.length };
+  },
+});
+
+// ── Brand pages ───────────────────────────────────────────
+
+/**
+ * Title, description and intro of brand pages that have none, from what the brand really sells here.
+ * Run after an import; texts written in Admin are never replaced: npx convex run electrodarna:describeBrands
+ */
+export const describeBrands = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const products = await ctx.db.query("products").withIndex("by_status", (q) => q.eq("status", "ACTIVE")).collect();
+    const categories = new Map((await ctx.db.query("categories").collect()).map((c) => [c._id, c]));
+    let updated = 0;
+    for (const b of await ctx.db.query("brands").collect()) {
+      const own = products.filter((p) => p.brandId === b._id);
+      if (!own.length || (b.metaTitle && b.metaDescription && b.description)) continue;
+      const count = new Map<string, number>();
+      for (const p of own) {
+        const c = p.categoryId && categories.get(p.categoryId);
+        if (c) count.set(c.name, (count.get(c.name) ?? 0) + 1);
+      }
+      const lower = (s: string) => (/^(TV|Air)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+      const kinds = [...count].sort((a, z) => z[1] - a[1]).map(([n]) => lower(n));
+      // Several names already contain "et" ("pétrins et robots"): commas only.
+      const list = kinds.slice(0, 3).join(", ") || "électroménager";
+      const title = [`${b.name} au Maroc : ${list}`, `${b.name} au Maroc : ${kinds.slice(0, 2).join(", ")}`, `${b.name} au Maroc : ${kinds[0]}`].find((t) => t.length <= 60) ?? `${b.name} au Maroc : modèles et prix`;
+      const meta = [`${b.name} au Maroc : ${list}. Comparez les modèles et les prix en dirhams. Livraison partout au Maroc, paiement à la réception.`, `${b.name} au Maroc : ${list}. Prix en dirhams, livraison partout au Maroc, paiement à la réception.`].find((t) => t.length <= 160) ?? `${b.name} au Maroc : ${kinds[0]}. Livraison partout au Maroc, paiement à la réception.`;
+      await ctx.db.patch(b._id, {
+        metaTitle: b.metaTitle ?? title,
+        metaDescription: b.metaDescription ?? meta,
+        description: b.description ?? `${own.length > 1 ? `${own.length} appareils ${b.name}` : `Un appareil ${b.name}`} sur Electro Casa : ${list}. Prix en dirhams, livraison partout au Maroc et paiement à la réception.`,
+        updatedAt: Date.now(),
+      });
+      updated++;
+    }
+    return { updated };
   },
 });
 

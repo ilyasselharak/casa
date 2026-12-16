@@ -3,7 +3,7 @@ import type { MutationCtx, QueryCtx } from "../_generated/server";
 
 export const DEFAULT_SETTINGS = {
   storeName: "Electro Casa",
-  tagline: "L'électroménager, pièce par pièce. Livré partout au Maroc.",
+  tagline: "L'électroménager de toute la maison. Livré partout au Maroc.",
   phone: "+212 5 00 00 00 00",
   whatsapp: "212600000000",
   email: "contact@electro-casa.ma",

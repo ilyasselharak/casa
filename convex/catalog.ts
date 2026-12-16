@@ -77,7 +77,7 @@ export const navCategories = query({
 });
 
 /**
- * The house on the home page. For each room (top-level category):
+ * The house on the home page. For each department (top-level category):
  * `stage`: up to two products for its lit window (featured first), `shelf`: eight products taken in turn from its categories.
  */
 export const rooms = query({
@@ -198,7 +198,7 @@ export const productBySlug = query({
   },
 });
 
-/** "Dans la même pièce": same category first, then the rest of the room, then the same brand. */
+/** "Dans le même rayon": same category first, then the rest of the department, then the same brand. */
 export const relatedProducts = query({
   args: { productId: v.string(), categoryId: v.optional(v.string()), brandId: v.optional(v.string()) },
   handler: async (ctx, { productId, categoryId, brandId }) => {

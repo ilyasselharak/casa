@@ -79,9 +79,9 @@ export type SeoSettingsValues = {
  */
 export const DEFAULT_SEO: SeoSettingsValues = {
   siteName: "Electro Casa",
-  defaultTitle: "Électroménager au Maroc, pièce par pièce | Electro Casa",
+  defaultTitle: "Électroménager au Maroc : prix et livraison | Electro Casa",
   defaultDescription:
-    "Cuisine, buanderie, salon, chambre, salle de bain : choisissez votre électroménager pièce par pièce. Livraison partout au Maroc, paiement à la réception.",
+    "Réfrigérateurs, machines à laver, téléviseurs, climatiseurs, chauffe-eau et petit électroménager. Livraison partout au Maroc, paiement à la réception.",
   defaultKeywords: "",
   canonicalBaseUrl: "",
   robotsIndex: true,
@@ -240,7 +240,7 @@ export function renderedTitle(title: string, siteName: string, aliases: string[]
 }
 
 export function fallbackTitle(i: Pick<AuditInput, "kind" | "name">) {
-  return i.kind === "category" ? `${i.name} au meilleur prix au Maroc` : `${i.name} — Prix Maroc`;
+  return i.kind === "category" ? `${i.name} : prix et modèles au Maroc` : `${i.name}, prix au Maroc`;
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
@@ -368,17 +368,17 @@ export function suggestForCategory(
   const n = c.name;
   const lower = n.toLowerCase();
   const brands = c.brandNames.slice(0, 3);
-  const scope = c.parentName ? `${c.parentName.toLowerCase()} ${lower}` : lower;
-  const titleCore = c.parentName ? `${n} — ${c.parentName} au meilleur prix au Maroc` : `${n} au meilleur prix au Maroc`;
-  const metaTitle = renderedTitle(titleCore, ctx.siteName).length <= SEO_LIMITS.titleMax ? titleCore : fitTitle(`${n} au meilleur prix au Maroc`, SEO_LIMITS.titleMax - ctx.siteName.length - 3);
+  const scope = lower;
+  const titleCore = `${n} : prix et modèles au Maroc`;
+  const metaTitle = renderedTitle(titleCore, ctx.siteName).length <= SEO_LIMITS.titleMax ? titleCore : fitTitle(`${n} : prix au Maroc`, SEO_LIMITS.titleMax - ctx.siteName.length - 3);
   const metaDescription = fit(
-    `Achetez vos ${scope} au meilleur prix au Maroc${brands.length ? ` : ${brands.join(", ")}` : ""}. Livraison partout au Maroc, gratuite dès ${fmtPrice(ctx.freeShippingThreshold)}, paiement à la livraison.`,
+    `${n} au Maroc${brands.length ? ` : ${brands.join(", ")}` : ""}. Comparez les modèles et les prix en dirhams. Livraison partout au Maroc, gratuite dès ${fmtPrice(ctx.freeShippingThreshold)}, paiement à la livraison.`,
     SEO_LIMITS.descMax,
   );
   const children = c.childNames.length ? ` Retrouvez aussi nos sous-catégories : ${c.childNames.join(", ")}.` : "";
-  const shortText = `Découvrez notre sélection de ${scope}${brands.length ? ` des marques ${brands.join(", ")}` : ""}, neufs et garantis, livrés partout au Maroc avec paiement à la livraison.${children}`;
+  const shortText = `Découvrez notre sélection de ${scope}${brands.length ? ` des marques ${brands.join(", ")}` : ""}, neufs, livrés partout au Maroc avec paiement à la livraison.${children}`;
   const longDescription = [
-    `Vous cherchez des ${scope} au Maroc ? ${ctx.siteName} propose ${c.productCount > 1 ? `${c.productCount} références` : "une sélection"} de ${lower}${brands.length ? ` des marques ${brands.join(", ")}` : ""}, toutes neuves et couvertes par la garantie constructeur.`,
+    `Vous cherchez des ${scope} au Maroc ? ${ctx.siteName} propose ${c.productCount > 1 ? `${c.productCount} références` : "une sélection"} de ${lower}${brands.length ? ` des marques ${brands.join(", ")}` : ""}, toutes neuves.`,
     `Comparez les modèles selon vos besoins (capacité, dimensions, consommation d'énergie, fonctionnalités) grâce aux caractéristiques techniques détaillées sur chaque fiche produit.`,
     `Nous livrons à Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir et dans toutes les villes du Maroc. La livraison est offerte dès ${fmtPrice(ctx.freeShippingThreshold)} d'achat et vous payez en espèces à la réception, après vérification de votre colis.`,
   ].join("\n\n");
@@ -389,7 +389,7 @@ export function suggestForCategory(
     metaDescription,
     shortText,
     seo: {
-      h1: c.parentName ? `${n} — ${c.parentName}` : n,
+      h1: n,
       keywords,
       longDescription,
       imageAlt: c.hasImage ? `${n} — ${ctx.siteName}` : undefined,
@@ -397,9 +397,9 @@ export function suggestForCategory(
       ogDescription: metaDescription,
       ...(ar
         ? {
-            titleAr: `${ar.ar} بأفضل ثمن في المغرب`,
-            metaDescriptionAr: `اشتري ${ar.ar} بأفضل ثمن في المغرب من ${ctx.siteName}. التوصيل لجميع المدن والدفع عند الاستلام.`,
-            descriptionAr: `تشكيلة من ${ar.ar}${brands.length ? ` من ماركات ${brands.join("، ")}` : ""}، جديدة ومضمونة. التوصيل لجميع مدن المغرب والدفع عند الاستلام.`,
+            titleAr: `${ar.ar}: الأسعار والموديلات في المغرب`,
+            metaDescriptionAr: `قارن ${ar.ar} وأسعارها بالدرهم لدى ${ctx.siteName}. التوصيل لجميع المدن والدفع عند الاستلام.`,
+            descriptionAr: `تشكيلة من ${ar.ar}${brands.length ? ` من ماركات ${brands.join("، ")}` : ""}، جديدة. التوصيل لجميع مدن المغرب والدفع عند الاستلام.`,
             keywordsAr: [`${ar.ar} المغرب`, `ثمن ${ar.ar} في المغرب`, ar.darija ? `${ar.darija} المغرب` : null, ar.darija ? `ثمن ${ar.darija}` : null].filter(Boolean).join("، "),
           }
         : {}),
@@ -414,7 +414,7 @@ export function suggestForProduct(
   // Product names imported from suppliers usually already contain the brand.
   const name = p.brandName && !p.name.toLowerCase().includes(p.brandName.toLowerCase()) ? `${p.brandName} ${p.name}` : p.name;
   const budget = SEO_LIMITS.titleMax - ctx.siteName.length - 3;
-  const metaTitle = `${name} — Prix Maroc`.length <= budget ? `${name} — Prix Maroc` : fitTitle(name, budget);
+  const metaTitle = `${name}, prix au Maroc`.length <= budget ? `${name}, prix au Maroc` : fitTitle(name, budget);
   const free = p.price >= ctx.freeShippingThreshold;
   const metaDescription = fit(
     `${name} à ${fmtPrice(p.price)} au Maroc. ${free ? "Livraison gratuite" : "Livraison partout au Maroc"}, paiement à la livraison${p.categoryName ? ` — ${p.categoryName} chez ${ctx.siteName}` : ""}.`,
@@ -432,7 +432,7 @@ export function suggestForProduct(
       ogDescription: metaDescription,
       ...(ar
         ? {
-            titleAr: `${p.name}${p.brandName && !p.name.includes(p.brandName) ? ` ${p.brandName}` : ""} — الثمن في المغرب`,
+            titleAr: `${p.name}${p.brandName && !p.name.includes(p.brandName) ? ` ${p.brandName}` : ""}: الثمن في المغرب`,
             metaDescriptionAr: `${name} بثمن ${fmtPrice(p.price).replace("DH", "درهم")} في المغرب. التوصيل لجميع المدن والدفع عند الاستلام.`,
             keywordsAr: [`${ar.ar} ${p.brandName ?? ""}`.trim(), ar.darija ? `ثمن ${ar.darija} ${p.brandName ?? ""}`.trim() : null].filter(Boolean).join("، "),
           }

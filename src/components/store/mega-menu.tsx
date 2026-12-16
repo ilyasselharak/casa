@@ -25,7 +25,7 @@ export function MegaMenu({ categories, t, locale }: { categories: MegaCategory[]
       <ul className="container-page flex h-12 items-stretch">
         {categories.map((c) => (
           <li key={c.id} className="group">
-            <Link href={`/categorie/${c.slug}`} className="relative flex h-12 items-center whitespace-nowrap px-3.5 text-[15px] font-medium transition-colors group-first:ps-0 group-hover:text-bougain xl:px-4">
+            <Link href={`/categorie/${c.slug}`} className="relative flex h-12 items-center whitespace-nowrap px-1.5 text-sm font-medium transition-colors group-first:ps-0 group-hover:text-bougain xl:px-4 xl:text-[15px]">
               {c.label}
             </Link>
             {c.children.length ? (
@@ -61,10 +61,10 @@ export function MegaMenu({ categories, t, locale }: { categories: MegaCategory[]
           </li>
         ))}
         <li className="ms-auto flex">
-          <Link href="/promotions" className="flex h-12 items-center whitespace-nowrap px-4 text-[15px] font-semibold text-bougain hover:underline">{t.header.promotions}</Link>
+          <Link href="/promotions" className="flex h-12 items-center whitespace-nowrap px-1.5 text-sm font-semibold xl:px-4 xl:text-[15px] text-bougain hover:underline">{t.header.promotions}</Link>
         </li>
         <li className="flex">
-          <Link href="/recherche" className="flex h-12 items-center whitespace-nowrap ps-4 text-[15px] font-medium hover:underline">{t.header.allProducts}</Link>
+          <Link href="/recherche" className="flex h-12 items-center whitespace-nowrap ps-1.5 text-sm xl:ps-4 xl:text-[15px] font-medium hover:underline">{t.header.allProducts}</Link>
         </li>
       </ul>
     </nav>
