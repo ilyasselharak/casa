@@ -20,7 +20,7 @@ export async function generateMetadata() {
 
 export default async function ConfirmationPage({ params }: PageProps<"/[lang]/commande/confirmation/[number]">) {
   const { number } = await params;
-  if (!/^DZ\d{6}-[A-Z0-9]{4}$/.test(number)) notFound();
+  if (!/^EC\d{6}-[A-Z0-9]{4}$/.test(number)) notFound();
   const jar = await cookies();
   const [cookieNumber, token] = (jar.get(LAST_ORDER_COOKIE)?.value ?? "").split(".");
   // Details (PII) are only returned to the buyer's browser (cookie token) or the account owner
